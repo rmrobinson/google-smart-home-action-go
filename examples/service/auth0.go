@@ -20,9 +20,7 @@ type auth0Authenticator struct {
 }
 
 func (a *auth0Authenticator) Validate(ctx context.Context, token string) (string, error) {
-	a.logger.Debug("validate",
-		zap.String("token", token),
-	)
+	a.logger.Debug("validate")
 
 	if userid, found := a.tokens[token]; found {
 		return userid, nil

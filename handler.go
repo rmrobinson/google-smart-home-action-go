@@ -39,7 +39,6 @@ func (s *Service) GoogleFulfillmentHandler(w http.ResponseWriter, r *http.Reques
 	userID, err := s.atValidator.Validate(r.Context(), authTokenParts[1])
 	if err != nil {
 		s.logger.Info("error validating token",
-			zap.String("token", authTokenParts[1]),
 			zap.Error(err),
 		)
 		w.WriteHeader(http.StatusUnauthorized)
