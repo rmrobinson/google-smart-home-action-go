@@ -3,12 +3,15 @@ package action
 import (
 	"bytes"
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"go.uber.org/zap"
 	"go.uber.org/zap/zaptest"
+	"go.uber.org/zap/zaptest/observer"
 )
 
 type testAuthenticator struct {
@@ -38,6 +41,8 @@ type testProvider struct {
 	executeRespFailed       []string
 	executeRespFailedReason string
 	executeErr              error
+
+	disconnectErr error
 }
 
 func (tp *testProvider) Sync(context.Context, string) (*SyncResponse, error) {
@@ -47,7 +52,7 @@ func (tp *testProvider) Sync(context.Context, string) (*SyncResponse, error) {
 }
 
 func (tp *testProvider) Disconnect(context.Context, string) error {
-	return nil
+	return tp.disconnectErr
 }
 
 func (tp *testProvider) Query(_ context.Context, req *QueryRequest) (*QueryResponse, error) {
@@ -472,5 +477,28 @@ func TestGoogleFulfillmentHandlerBadInput(t *testing.T) {
 
 			assert.Equal(t, tt.expectedStatusCode, rr.Code)
 		})
+	}
+}
+
+func TestGoogleFulfillmentHandlerDisconnectError(t *testing.T) {
+	core, logs := observer.New(zap.InfoLevel)
+	provider := &testProvider{disconnectErr: errors.New("unlink failed")}
+	authenticator := &testAuthenticator{validToken: "tokenOK", userID: "userOK"}
+	svc := NewService(zap.New(core), authenticator, provider, nil)
+
+	body := `{"requestId": "1", "inputs": [{"intent": "action.devices.DISCONNECT"}]}`
+	req := httptest.NewRequest(http.MethodPost, GoogleFulfillmentPath, bytes.NewBufferString(body))
+	req.Header.Set("content-type", "application/json")
+	req.Header.Set("authorization", "Bearer tokenOK")
+
+	rr := httptest.NewRecorder()
+	svc.GoogleFulfillmentHandler(rr, req)
+
+	assert.Equal(t, http.StatusOK, rr.Code)
+	assert.Equal(t, "{}", rr.Body.String())
+
+	entries := logs.FilterMessage("disconnect error").All()
+	if assert.Len(t, entries, 1) {
+		assert.Equal(t, "unlink failed", entries[0].ContextMap()["error"])
 	}
 }

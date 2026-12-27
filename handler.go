@@ -236,7 +236,12 @@ func (s *Service) GoogleFulfillmentHandler(w http.ResponseWriter, r *http.Reques
 		}
 		return
 	case "action.devices.DISCONNECT":
-		_ = s.provider.Disconnect(r.Context(), userID)
+		// A failure is only logged; Google still gets the same response.
+		if err := s.provider.Disconnect(r.Context(), userID); err != nil {
+			s.logger.Info("disconnect error",
+				zap.Error(err),
+			)
+		}
 
 		w.Write([]byte("{}"))
 		return
