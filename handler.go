@@ -114,10 +114,7 @@ func (s *Service) GoogleFulfillmentHandler(w http.ResponseWriter, r *http.Reques
 			AgentID: userID,
 		}
 		for _, device := range fulfillmentReq.Inputs[0].Query.Devices {
-			pQueryReq.Devices = append(pQueryReq.Devices, DeviceArg{
-				ID:         device.ID,
-				CustomData: device.CustomData,
-			})
+			pQueryReq.Devices = append(pQueryReq.Devices, DeviceArg(device))
 		}
 
 		pQueryResp, err := s.provider.Query(r.Context(), pQueryReq)
@@ -157,10 +154,7 @@ func (s *Service) GoogleFulfillmentHandler(w http.ResponseWriter, r *http.Reques
 		for _, command := range fulfillmentReq.Inputs[0].Execute.Commands {
 			devices := []DeviceArg{}
 			for _, device := range command.Devices {
-				devices = append(devices, DeviceArg{
-					ID:         device.ID,
-					CustomData: device.CustomData,
-				})
+				devices = append(devices, DeviceArg(device))
 			}
 			pExecuteReq.Commands = append(pExecuteReq.Commands, CommandArg{
 				TargetDevices: devices,
@@ -190,9 +184,7 @@ func (s *Service) GoogleFulfillmentHandler(w http.ResponseWriter, r *http.Reques
 				States: pExecuteResp.UpdatedState.State,
 			}
 			commandSuccessResp.States["online"] = true
-			for _, id := range pExecuteResp.UpdatedDevices {
-				commandSuccessResp.IDs = append(commandSuccessResp.IDs, id)
-			}
+			commandSuccessResp.IDs = append(commandSuccessResp.IDs, pExecuteResp.UpdatedDevices...)
 
 			executeResp.Payload.Commands = append(executeResp.Payload.Commands, commandSuccessResp)
 		}
@@ -201,9 +193,7 @@ func (s *Service) GoogleFulfillmentHandler(w http.ResponseWriter, r *http.Reques
 			commandOfflineResp := executeRespPayload{
 				Status: "OFFLINE",
 			}
-			for _, id := range pExecuteResp.OfflineDevices {
-				commandOfflineResp.IDs = append(commandOfflineResp.IDs, id)
-			}
+			commandOfflineResp.IDs = append(commandOfflineResp.IDs, pExecuteResp.OfflineDevices...)
 
 			executeResp.Payload.Commands = append(executeResp.Payload.Commands, commandOfflineResp)
 		}
@@ -231,9 +221,7 @@ func (s *Service) GoogleFulfillmentHandler(w http.ResponseWriter, r *http.Reques
 				}
 			}
 
-			for _, id := range details.Devices {
-				commandFailResp.IDs = append(commandFailResp.IDs, id)
-			}
+			commandFailResp.IDs = append(commandFailResp.IDs, details.Devices...)
 
 			executeResp.Payload.Commands = append(executeResp.Payload.Commands, commandFailResp)
 		}
@@ -248,7 +236,7 @@ func (s *Service) GoogleFulfillmentHandler(w http.ResponseWriter, r *http.Reques
 		}
 		return
 	case "action.devices.DISCONNECT":
-		s.provider.Disconnect(r.Context(), userID)
+		_ = s.provider.Disconnect(r.Context(), userID)
 
 		w.Write([]byte("{}"))
 		return

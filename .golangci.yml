@@ -1,0 +1,16 @@
+version: "2"
+
+linters:
+  default: standard
+  settings:
+    errcheck:
+      exclude-functions:
+        # Nothing useful can be done if the client has gone away.
+        - (net/http.ResponseWriter).Write
+  exclusions:
+    presets:
+      # Unchecked Close, Flush and similar calls.
+      - std-error-handling
+    rules:
+      - path: _test\.go
+        linters: [errcheck]

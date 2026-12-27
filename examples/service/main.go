@@ -27,7 +27,7 @@ func main() {
 	flag.Parse()
 
 	logger, _ := zap.NewDevelopment()
-	defer logger.Sync()
+	defer func() { _ = logger.Sync() }()
 
 	// Setup our authentication validator
 	auth := &auth0Authenticator{
@@ -122,7 +122,11 @@ func main() {
 		},
 	}
 
-	go http.ListenAndServe(":http", certManager.HTTPHandler(nil))
+	go func() {
+		if err := http.ListenAndServe(":http", certManager.HTTPHandler(nil)); err != nil {
+			logger.Error("http listener stopped", zap.Error(err))
+		}
+	}()
 
 	logger.Info("listening")
 
