@@ -141,10 +141,10 @@ func (s *Service) RequestSync(ctx context.Context, agentUserID string) error {
 		)
 		return err
 	}
-	if resp.ServerResponse.HTTPStatusCode != http.StatusOK {
+	if resp.HTTPStatusCode != http.StatusOK {
 		s.logger.Info("failed request sync",
 			zap.String("agent_user_id", agentUserID),
-			zap.Int("status_code", resp.ServerResponse.HTTPStatusCode),
+			zap.Int("status_code", resp.HTTPStatusCode),
 		)
 		return ErrSyncFailed
 	}
@@ -214,10 +214,10 @@ func (s *Service) reportStateAndNotify(ctx context.Context, agentUserID string, 
 		)
 		return err
 	}
-	if resp.ServerResponse.HTTPStatusCode != http.StatusOK {
+	if resp.HTTPStatusCode != http.StatusOK {
 		s.logger.Info("failed report state",
 			zap.String("agent_user_id", agentUserID),
-			zap.Int("status_code", resp.ServerResponse.HTTPStatusCode),
+			zap.Int("status_code", resp.HTTPStatusCode),
 		)
 		return ErrSyncFailed
 	}

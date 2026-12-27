@@ -237,10 +237,7 @@ func (d Device) MarshalJSON() ([]byte, error) {
 	dr.DeviceInfo.HwVersion = d.DeviceInfo.HwVersion
 	dr.DeviceInfo.SwVersion = d.DeviceInfo.SwVersion
 	for _, otherDeviceID := range d.OtherDeviceIDs {
-		dr.OtherDeviceIDs = append(dr.OtherDeviceIDs, otherDeviceIDraw{
-			AgentID:  otherDeviceID.AgentID,
-			DeviceID: otherDeviceID.DeviceID,
-		})
+		dr.OtherDeviceIDs = append(dr.OtherDeviceIDs, otherDeviceIDraw(otherDeviceID))
 	}
 	dr.CustomData = d.CustomData
 
@@ -274,10 +271,7 @@ func (d *Device) UnmarshalJSON(data []byte) error {
 	d.DeviceInfo.HwVersion = dr.DeviceInfo.HwVersion
 	d.DeviceInfo.SwVersion = dr.DeviceInfo.SwVersion
 	for _, otherDeviceID := range dr.OtherDeviceIDs {
-		d.OtherDeviceIDs = append(d.OtherDeviceIDs, OtherDeviceID{
-			AgentID:  otherDeviceID.AgentID,
-			DeviceID: otherDeviceID.DeviceID,
-		})
+		d.OtherDeviceIDs = append(d.OtherDeviceIDs, OtherDeviceID(otherDeviceID))
 	}
 
 	d.CustomData = dr.CustomData

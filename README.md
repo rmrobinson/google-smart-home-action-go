@@ -39,3 +39,9 @@ As an example, a Light is an example of a device which can have 2 traits: OnOff 
 - The Brightness trait has similiar attributes & states as the OnOff trait, but it specifies a pair of commands which allow the Google Assistant to either define a specific brightness level, or adjust the brightness by a relative amount.
 
 This library has wrappers for some of the most common types of devices and traits to simplify the process of creating a representation of your actual device logic within the home graph. In order to provide flexibility for the consumer of the library, however, it also allows for manual definition of Devices and Traits that can be returned by any API call. Contributions for structured versions of any Smart Home Action device or trait is very much welcome!
+
+## Development
+
+Run `make check` before opening a pull request; it runs the same checks as CI.
+
+To release, run the **Release** workflow from `main` with the new version, such as `v0.2.0`. It checks the version against API changes, reruns CI, then creates the tag and GitHub release.

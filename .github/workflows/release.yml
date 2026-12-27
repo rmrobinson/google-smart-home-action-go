@@ -1,0 +1,23 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, such as v0.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: rmrobinson/.github/.github/workflows/go-sdk-release.yml@v1
+    with:
+      version: ${{ inputs.version }}
